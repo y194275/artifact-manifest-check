@@ -1,0 +1,15 @@
+# Only the listed repository paths are eligible for ordinary staging.
+*
+!/CONTRIBUTING.md
+!/EXAMPLES.md
+!/README.ja.md
+!/README.md
+!/SECURITY.md
+!/manifest_check.py
+!/test_manifest_check.py
+!/.gitignore
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml
+
+!/LICENSE
