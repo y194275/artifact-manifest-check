@@ -128,3 +128,50 @@ test('Python v1/v2 interoperability in both directions',async()=>{
    assert.equal(run('verify','--root',data,fromWeb).status,0);
  }finally{rmSync(d,{recursive:true,force:true});}
 });
+
+test('direct comparison aggregates changed missing and added without a stored baseline',async()=>{
+ const original=sel([['same.txt','same'],['old.txt','old'],['nested/changed.txt','old'],['写真.txt','photo']]);
+ const copy=sel([['same.txt','same'],['new.txt','new'],['nested/changed.txt','different length'],['写真.txt','photo']]);
+ const progress=[];
+ const report=await C.compareFolders(original,copy,{onProgress:(n,total)=>progress.push([n,total])});
+ assert.equal(report.schema,C.REPORT);assert.equal(report.scope,'directory');assert.equal(report.extra_files_checked,true);
+ assert.equal(report.ok,false);
+ assert.deepEqual(report.summary,{unchanged:2,changed:1,missing:1,added:1,error:0});
+ assert.deepEqual(report.files.map(x=>[x.path,x.status]),[['nested/changed.txt','changed'],['new.txt','added'],['old.txt','missing'],['same.txt','unchanged'],['写真.txt','unchanged']]);
+ assert.deepEqual(progress,Array.from({length:8},(_,i)=>[i+1,8]));
+ assert.deepEqual(report,await C.check(copy,await C.snapshot(original)));
+});
+test('direct comparison matches across different folder names',async()=>{
+ const a=C.selectedFiles([file('one.txt','same','Original/one.txt')],true);
+ const b=C.selectedFiles([file('one.txt','same','Backup/one.txt')],true);
+ assert.equal((await C.compareFolders(a,b)).ok,true);
+});
+test('direct comparison rejects individual-file selections and unsafe paths before reads',async()=>{
+ let reads=0;const read={name:'a.txt',size:1,arrayBuffer:async()=>{reads++;throw Error('unexpected');}};
+ const a=C.selectedFiles([read],false);
+ await assert.rejects(C.compareFolders(a,clean()),/SELECT_TWO_FOLDERS/);
+ const bad={scope:'directory',files:new Map([['../bad',read]])};
+ await assert.rejects(C.compareFolders(clean(),bad),/INVALID_PATH/);
+ assert.equal(reads,0);
+});
+test('direct comparison handles unreadable source and copy differently',async()=>{
+ const bad={name:'bad.txt',size:3,webkitRelativePath:'Original/bad.txt',arrayBuffer:async()=>{throw Error('read failed');}};
+ const a=C.selectedFiles([bad],true),b=sel([['bad.txt','abc']]);
+ await assert.rejects(C.compareFolders(a,b),/READ_ERROR/);
+ const report=await C.compareFolders(b,a);
+ assert.equal(report.ok,false);assert.equal(report.summary.error,1);
+});
+test('direct comparison cancels in both source and copy stages',async()=>{
+ const a=clean(),b=clean();
+ for(const at of [1,a.files.size+1]){
+  const controller=new AbortController();
+  await assert.rejects(C.compareFolders(a,b,{signal:controller.signal,onProgress:n=>{if(n===at)controller.abort();}}),/CANCELLED/);
+ }
+});
+test('direct comparison rejects oversized source and reports oversized copy error',async()=>{
+ let reads=0;const large={name:'big',size:C.MAX_FILE+1,webkitRelativePath:'Big/big',arrayBuffer:async()=>{reads++;throw Error('unexpected');}};
+ const a=C.selectedFiles([large],true),b=sel([['big','small']]);
+ await assert.rejects(C.compareFolders(a,b),/FILE_TOO_LARGE/);
+ const report=await C.compareFolders(b,a);
+ assert.equal(report.ok,false);assert.equal(report.summary.error,1);assert.equal(reads,0);
+});

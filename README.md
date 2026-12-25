@@ -17,6 +17,10 @@ A small offline utility for checking backups, transferred folders, AI-generated 
 
 English/Japanese, responsive layout, light/dark appearance. The browser edition reads the same v1/v2 manifest formats as the Python edition. Strict folder comparisons only cover the files provided by the browser; links, hidden files and empty folders may be omitted. The browser edition is limited to 128 MiB per file, 10,000 files and 4 MiB per manifest. Use the Python edition for large files or filesystem-level verification (the Python file-count/manifest limits still apply). Empty folder selection is not supported in the browser. A compatible browser and Web Crypto are required.
 
+### Compare two folders directly
+
+Choose the **Compare folders** tab to compare a copy against its original without creating a saved snapshot first. Select the original folder, select the copied folder and run the comparison. Relative paths are used; the outer folder names can differ. The same JSON result format is available for download. Both folders must contain at least one browser-accessible file. For a backup that may change later, create a trusted saved snapshot instead: direct comparison describes only the two selections as they are now.
+
 ### Privacy
 
 The browser computes SHA-256 locally using Web Crypto and restricts external connections with a hash-pinned Content Security Policy. Save the baseline in a trusted location. This is file integrity verification, not proof of authenticity.

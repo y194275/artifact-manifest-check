@@ -5,6 +5,7 @@
 - Self-contained offline browser app: create and check snapshots with no Python installation.
 - English/Japanese responsive interface, filtered results and downloadable JSON.
 - Web Crypto SHA-256, strict manifest parser, bounded file reads and hash-pinned CSP.
+- Direct two-folder comparison with no saved baseline required, and accessible keyboard tab navigation.
 - Cross-implementation v1/v2 interoperability tests.
 - Browser scope and file-size limitations documented separately from the desktop edition.
 
