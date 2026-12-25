@@ -27,7 +27,7 @@ SOFTWARE.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c4WE7lFo6sL1X9ZPtSe27hFGDu8zelzrNaf79lhr6pc=' 'sha256-BNhfyJggGWNN2YCnYSD7s2EkQKqJ5ADlkuo4nq32msE='; style-src 'sha256-qb0A6BqMyOq4jR0V6j7ZC8uaRHR0v6snM+3IrI46Or4='; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ai8iMYYyidGSPTvyfBikjYC3C4xRWXO2meNSBJiIQUE=' 'sha256-JWSOXrL+ugdsEX5X21bqKrpCEIAAziRROiTH/v5YNUs='; style-src 'sha256-TDEVwd1IgqUwi4Nz6XDwLQvWlGgwOjyGe+pyMt2hcJc='; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; frame-src 'none'">
 <title>Artifact Manifest Check — Offline</title>
 <style id="styles">
 :root{color-scheme:light dark;--bg:#f2f5f9;--card:#fff;--text:#172334;--muted:#566578;--line:#d5dee9;--accent:#17695e;--on:#fff;--soft:#e9f5f1;--warn:#9b371a;--danger:#a7253b;--focus:#2c83d2}
@@ -35,7 +35,7 @@ SOFTWARE.
 *{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:960px;margin:auto;padding:24px 20px 52px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;border-radius:14px;width:43px;height:43px;background:var(--soft);color:var(--accent);font-weight:800;font-size:22px}.brand strong{display:block;font-size:16px;letter-spacing:-.02em}.eyebrow{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.05em;text-transform:uppercase}
 h1{font-size:clamp(27px,5vw,40px);line-height:1.18;letter-spacing:-.035em;margin:0 0 12px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:13px}.hero{margin:0 0 26px}.hero p{max-width:720px}.tabs{display:flex;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:5px;gap:4px;margin-bottom:14px}.tab{flex:1;background:transparent;border:0;color:var(--muted)}.tab[aria-selected=true]{background:var(--soft);color:var(--accent);font-weight:750}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}.step{display:flex;align-items:baseline;gap:9px;margin-bottom:8px}.stepno{color:var(--accent);font-size:13px;font-weight:750}.step h2{margin:0}.selection{min-height:47px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;margin-top:12px}.buttonrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{font:inherit;min-height:43px;border:1px solid var(--line);border-radius:9px;padding:8px 16px;background:var(--card);color:var(--text)}button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}button:disabled{opacity:.52;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(.95)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}input[type=file]{display:none}.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.check input{width:18px;height:18px;flex-shrink:0}.progress{margin-top:14px}progress{width:100%;height:10px;accent-color:var(--accent)}.status{font-weight:650;overflow-wrap:anywhere;margin-top:12px}.status.error{color:var(--danger)}.notice{border-left:3px solid var(--accent);padding:0 12px;color:var(--muted);font-size:13px;margin:14px 0}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:15px 0}.stat{background:var(--bg);border-radius:10px;padding:12px 10px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;display:block;font-variant-numeric:tabular-nums}.results{max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--muted)}td:first-child,th:first-child{width:115px}tr:last-child td{border-bottom:0}.tag{font-weight:650;color:var(--muted)}.tag.changed,.tag.added{color:var(--warn)}.tag.missing,.tag.error{color:var(--danger)}.tag.unchanged{color:var(--accent)}details{font-size:14px;color:var(--muted)}summary{cursor:pointer;font-weight:650;color:var(--text)}details p{margin-top:10px}.footer{font-size:12px;color:var(--muted);margin:18px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}.step{display:flex;align-items:baseline;gap:9px;margin-bottom:8px}.stepno{color:var(--accent);font-size:13px;font-weight:750}.step h2{margin:0}.compare-divider{border-top:1px solid var(--line);margin:20px 0}.selection{min-height:47px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;margin-top:12px}.buttonrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{font:inherit;min-height:43px;border:1px solid var(--line);border-radius:9px;padding:8px 16px;background:var(--card);color:var(--text)}button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}button:disabled{opacity:.52;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(.95)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}input[type=file]{display:none}.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.check input{width:18px;height:18px;flex-shrink:0}.progress{margin-top:14px}progress{width:100%;height:10px;accent-color:var(--accent)}.status{font-weight:650;overflow-wrap:anywhere;margin-top:12px}.status.error{color:var(--danger)}.notice{border-left:3px solid var(--accent);padding:0 12px;color:var(--muted);font-size:13px;margin:14px 0}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:15px 0}.stat{background:var(--bg);border-radius:10px;padding:12px 10px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;display:block;font-variant-numeric:tabular-nums}.results{max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--muted)}td:first-child,th:first-child{width:115px}tr:last-child td{border-bottom:0}.tag{font-weight:650;color:var(--muted)}.tag.changed,.tag.added{color:var(--warn)}.tag.missing,.tag.error{color:var(--danger)}.tag.unchanged{color:var(--accent)}details{font-size:14px;color:var(--muted)}summary{cursor:pointer;font-weight:650;color:var(--text)}details p{margin-top:10px}.footer{font-size:12px;color:var(--muted);margin:18px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 @media(max-width:560px){main{padding:16px 12px 36px}.card{padding:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.buttonrow button{flex-grow:1}.brand strong{font-size:14px}.brand .eyebrow{display:none}td:first-child,th:first-child{width:94px}.tab{padding:10px 6px;font-size:14px}header{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -44,10 +44,18 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.18;letter-spacing:-.035em;margin
 <main>
 <header><div class="brand"><div class="mark" aria-hidden="true">✓</div><div><strong>Artifact Manifest Check</strong><div class="eyebrow" data-i="offline">Offline file integrity</div></div></div><div><label for="language" class="sr" data-i="language">Language</label><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></div></header>
 <section class="hero"><h1 data-i="headline">Check that your files arrived safely.</h1><p class="muted" data-i="intro">Save a record of a folder, then check a backup or transferred copy. No uploads, no account, no installation.</p></section>
-<div class="tabs" role="tablist" aria-label="Mode"><button id="tab-create" class="tab" role="tab" aria-selected="true" aria-controls="work" data-i="createTab">1 · Create a snapshot</button><button id="tab-check" class="tab" role="tab" aria-selected="false" aria-controls="work" data-i="checkTab">2 · Check a copy</button></div>
+<div class="tabs" role="tablist" aria-label="Mode"><button id="tab-create" class="tab" role="tab" aria-selected="true" aria-controls="work" data-i="createTab">1 · Create a snapshot</button><button id="tab-check" class="tab" role="tab" aria-selected="false" aria-controls="work" data-i="checkTab">2 · Check a copy</button><button id="tab-compare" class="tab" role="tab" aria-selected="false" aria-controls="work" data-i="compareTab">Compare folders</button></div>
 <section class="card" id="work" role="tabpanel" aria-labelledby="tab-create">
-<div class="step"><span class="stepno">01</span><h2 data-i="selectHeading">Choose files or a folder</h2></div>
-<p class="muted small" data-i="selectHint">Choose the same folder structure for a later check. Whole-folder snapshots detect extra files as well.</p>
+<div id="reference-area" hidden>
+<div class="step"><span class="stepno">01</span><h2 data-i="referenceHeading">Choose the original folder</h2></div>
+<p class="muted small" data-i="directHint">Compare two folders as they are now. No saved snapshot is needed.</p>
+<div class="buttonrow"><button id="choose-reference" data-i="referenceFolder">Choose original</button></div>
+<input id="reference-input" type="file" webkitdirectory multiple aria-label="Choose original folder">
+<div id="reference-selection" class="selection muted" aria-live="polite" data-i="none">No files selected</div>
+<div class="compare-divider" aria-hidden="true"></div>
+</div>
+<div class="step"><span class="stepno" id="selection-step">01</span><h2 id="selection-heading" data-i="selectHeading">Choose files or a folder</h2></div>
+<p id="selection-hint" class="muted small" data-i="selectHint">Choose the same folder structure for a later check. Whole-folder snapshots detect extra files as well.</p>
 <div class="buttonrow"><button id="choose-folder" data-i="folder">Choose folder</button><button id="choose-files" data-i="files">Choose files</button></div>
 <input id="folder-input" type="file" webkitdirectory multiple aria-label="Choose folder"><input id="files-input" type="file" multiple aria-label="Choose files">
 <div id="selection" class="selection muted" aria-live="polite" data-i="none">No files selected</div>
@@ -228,7 +236,19 @@ async function check(selection,manifest,{strict=false,signal,onProgress=()=>{}}=
  for(const r of rows)summary[r.status]++;
  return {schema:REPORT,ok:!["changed","missing","added","error"].some(k=>summary[k]),scope,extra_files_checked:extra,summary,files:rows};
 }
-globalThis.ArtifactCore=Object.freeze({V1,V2,REPORT,MAX_FILES,MAX_FILE,MAX_MANIFEST,pathParts,parseJsonStrict,validateManifest,selectedFiles,readManifest,snapshot,check,digest});
+async function compareFolders(reference,copy,{signal,onProgress=()=>{}}={}){
+ if(reference?.scope!=="directory"||copy?.scope!=="directory")fail("SELECT_TWO_FOLDERS");
+ stopped(signal);
+ const count=reference.files.size;
+ // Validate both selections before reading either. Use the source folder's
+ // current state as an in-memory baseline, not a trusted historical record.
+ if(!count||!copy.files.size||count>MAX_FILES||copy.files.size>MAX_FILES)fail("EMPTY_SELECTION");
+ checkPathSet([...reference.files.keys()]);checkPathSet([...copy.files.keys()]);
+ const baseline=await snapshot(reference,{signal,onProgress:n=>onProgress(n,count*2)});
+ stopped(signal);
+ return check(copy,baseline,{signal,onProgress:n=>onProgress(count+n,count*2)});
+}
+globalThis.ArtifactCore=Object.freeze({V1,V2,REPORT,MAX_FILES,MAX_FILE,MAX_MANIFEST,pathParts,parseJsonStrict,validateManifest,selectedFiles,readManifest,snapshot,check,digest,compareFolders});
 })();
 </script>
 <script id="ui">(() => {
@@ -238,34 +258,58 @@ const dict={
  en:{offline:"Offline file integrity",language:"Language",headline:"Check that your files arrived safely.",intro:"Save a record of a folder, then check a backup or transferred copy. No uploads, no account, no installation.",createTab:"1 · Create a snapshot",checkTab:"2 · Check a copy",selectHeading:"Choose files or a folder",selectHint:"Choose the same folder structure for a later check. Whole-folder snapshots detect extra files as well.",folder:"Choose folder",files:"Choose files",none:"No files selected",limits:"128 MiB per file · 10,000 files max · folder contents exposed by your browser only.",baselineHeading:"Open your trusted snapshot",baseline:"Choose manifest JSON",noBaseline:"No snapshot selected",strict:"Also check unlisted files (selected-file snapshots only; choose the whole folder).",createRun:"Create snapshot",checkRun:"Check files",cancel:"Cancel",reset:"Clear",filter:"Show:",differences:"Differences",all:"All files",changed:"Changed",missing:"Missing",added:"Added",error:"Errors",unchanged:"Unchanged",statusLabel:"Status",pathLabel:"Relative path",more:"Show more",download:"Download JSON",safetyTitle:"Privacy, compatibility and limits",safety1:"Files stay in this browser tab. This page has no network requests, analytics or storage. It computes SHA-256 using the browser's Web Crypto API.",safety2:"Choose only a stable, trusted folder. Browsers may omit hidden files, links or empty directories and cannot prove complete filesystem coverage. For large files or stricter filesystem checks, use the Python application. Both editions have file-count limits.",safety3:"Keep your manifest in a trusted location outside the checked folder. A manifest lists relative paths, sizes and hashes, which may reveal sensitive names. This is not a backup, malware scanner or proof of authenticity. Directory snapshots are v2; selected-file snapshots are v1.",footer:"Artifact Manifest Check · MIT · Local browser edition · No external assets",snapshotReady:"Snapshot ready",snapshotHint:"Download your snapshot. Save it outside the checked folder and keep it somewhere trustworthy.",match:"All checked files match",different:"Differences found",checkHint:"Review each difference. Save the JSON report for later or use it in an automated workflow.",partial:"Unlisted files were not checked.",browserScope:"Results cover the files provided by the browser, not inaccessible files.",busy:"Reading files…",cancelled:"Cancelled. No result was saved.",invalid:"Could not complete the operation",selected:"selected files",recorded:"recorded files",showing:"Showing",of:"of",downloadSnapshot:"Download snapshot",downloadReport:"Download report",crypto:"Web Crypto is unavailable in this browser context. Use a current browser that supports it or the Python application.",FOLDER_NOT_SUPPORTED:"This browser could not read folder paths. Use a supported desktop browser or choose individual files.",EMPTY_SELECTION:"Choose at least one file. The browser cannot record an empty folder.",FILE_TOO_LARGE:"A file exceeds 128 MiB. Use the Python version to check larger files.",SELECT_WHOLE_FOLDER:"Choose the whole folder for directory or strict verification.",CONFLICTING_PATH:"Duplicate, case-conflicting or file/folder-conflicting names were found.",INVALID_PATH:"An unsupported or unsafe relative path was found.",INVALID_JSON:"The manifest is not valid JSON.",DUPLICATE_JSON_KEY:"The manifest contains a duplicate JSON key.",INVALID_MANIFEST:"Unsupported or invalid manifest schema.",INVALID_ENTRY:"A manifest entry is invalid.",TOO_MANY_FILES:"The maximum is 10,000 files.",MANIFEST_TOO_LARGE:"The manifest exceeds 4 MiB.",INVALID_UTF8:"The manifest is not valid UTF-8.",READ_ERROR:"A file could not be read.",MIXED_FOLDERS:"Choose one folder at a time.",CANCELLED:"Cancelled."},
  ja:{offline:"オフラインの整合性確認",language:"言語",headline:"ファイルが正しく届いたか確認。",intro:"フォルダの状態を記録して、バックアップやコピーと照合できます。アップロードも登録もインストールも不要です。",createTab:"1 · 基準を作成",checkTab:"2 · コピーを確認",selectHeading:"ファイルまたはフォルダを選ぶ",selectHint:"後で同じ構成のフォルダを照合します。フォルダ全体を記録すると追加ファイルも検出できます。",folder:"フォルダを選択",files:"ファイルを選択",none:"ファイル未選択",limits:"1ファイル128MiBまで・最大10,000ファイル・ブラウザから読み取れる内容が対象です。",baselineHeading:"保存した基準ファイルを開く",baseline:"基準JSONを選択",noBaseline:"基準ファイル未選択",strict:"未登録ファイルも確認する（個別ファイルの基準用。フォルダ全体を選択してください）",createRun:"基準を作成",checkRun:"ファイルを確認",cancel:"中止",reset:"クリア",filter:"表示：",differences:"差分のみ",all:"すべて",changed:"変更",missing:"欠損",added:"追加",error:"エラー",unchanged:"一致",statusLabel:"状態",pathLabel:"ファイルの相対パス",more:"さらに表示",download:"JSONを保存",safetyTitle:"プライバシー・互換性・制限",safety1:"ファイルはブラウザ内で処理されます。外部通信・解析サービス・保存機能はありません。SHA-256の計算にはブラウザのWeb Crypto APIを使用します。",safety2:"自分で管理する、処理中に変更されないフォルダを選んでください。隠しファイル・リンク・空フォルダなどがブラウザから提供されない場合があり、ファイルシステム全体を完全に確認する機能ではありません。大きなファイルや厳密な確認にはPython版を使用してください。",safety3:"基準は確認対象フォルダの外の信頼できる場所に保存してください。JSONには相対パス、サイズ、ハッシュが含まれます。バックアップ、マルウェア検査、真正性の証明ではありません。フォルダの基準はv2、個別ファイルの基準はv1形式です。",footer:"Artifact Manifest Check · MIT · オフラインWeb版 · 外部素材なし",snapshotReady:"基準ができました",snapshotHint:"基準JSONを対象フォルダの外の、信頼できる場所へ保存してください。",match:"確認したファイルはすべて一致",different:"差分が見つかりました",checkHint:"変更・欠損・追加などを確認できます。JSONレポートを保存して、後から確認や自動化に利用できます。",partial:"未登録ファイルは確認していません。",browserScope:"ブラウザから提供されたファイルのみが対象です。",busy:"ファイルを読み取り中…",cancelled:"中止しました。結果は保存されていません。",invalid:"処理できませんでした",selected:"ファイル選択",recorded:"ファイル記録済み",showing:"表示",of:"件中",downloadSnapshot:"基準JSONを保存",downloadReport:"結果JSONを保存",crypto:"この環境ではWeb Cryptoが利用できません。対応するブラウザまたはPython版を利用してください。",FOLDER_NOT_SUPPORTED:"フォルダのパスを読み取れません。対応ブラウザか個別ファイルの選択を利用してください。",EMPTY_SELECTION:"ファイルを1つ以上選んでください。空フォルダの記録はできません。",FILE_TOO_LARGE:"128MiBを超えるファイルがあります。大きなファイルはPython版を利用してください。",SELECT_WHOLE_FOLDER:"フォルダ全体の照合にはフォルダを選択してください。",CONFLICTING_PATH:"名前の重複・大文字小文字の衝突・ファイルとフォルダ名の衝突があります。",INVALID_PATH:"対応していない相対パスが含まれています。",INVALID_JSON:"基準JSONの形式が正しくありません。",DUPLICATE_JSON_KEY:"基準JSONに重複したキーがあります。",INVALID_MANIFEST:"対応していない基準ファイル形式です。",INVALID_ENTRY:"基準ファイルの項目が不正です。",TOO_MANY_FILES:"最大10,000ファイルまでです。",MANIFEST_TOO_LARGE:"基準JSONが4MiBを超えています。",INVALID_UTF8:"UTF-8形式のJSONを選択してください。",READ_ERROR:"ファイルを読み取れませんでした。",MIXED_FOLDERS:"フォルダは1つずつ選択してください。",CANCELLED:"中止しました。"}
 };
-let lang=navigator.language?.toLowerCase().startsWith("ja")?"ja":"en", mode="create",selection=null,baseline=null,baselineName="",out=null,controller=null,generation=0,visibleRows=100,statusKey="",statusError=false;
+Object.assign(dict.en,{compareTab:"Compare folders",referenceHeading:"Choose the original folder",directHint:"Compare two folders as they are now. No saved snapshot is needed.",referenceFolder:"Choose original",copyHeading:"Choose the copied folder",copyHint:"The file paths are compared relative to each folder, even if their folder names differ.",copyFolder:"Choose copy",compareRun:"Compare folders",directResult:"Compared against the original folder as it was selected, not a previously saved baseline.",SELECT_TWO_FOLDERS:"Select both the original folder and its copy."});
+Object.assign(dict.ja,{compareTab:"フォルダ比較",referenceHeading:"コピー元のフォルダ",directHint:"基準JSONを保存せず、現在の2つのフォルダを直接比較します。",referenceFolder:"コピー元を選択",copyHeading:"コピー先のフォルダ",copyHint:"フォルダ名が異なっていても、それぞれの内部の相対パスで比較します。",copyFolder:"コピー先を選択",compareRun:"2つのフォルダを比較",directResult:"保存済みの基準ではなく、選択したコピー元の現在の内容との比較です。",SELECT_TWO_FOLDERS:"コピー元とコピー先の両方を選択してください。"});
+const modes=["create","check","compare"];
+let lang=navigator.language?.toLowerCase().startsWith("ja")?"ja":"en", mode="create",selection=null,reference=null,baseline=null,baselineName="",out=null,controller=null,generation=0,visibleRows=100,statusKey="",statusError=false;
 const t=k=>dict[lang][k]||dict[lang].invalid;
 function setStatus(key,error=false){statusKey=key;statusError=error;$("status").textContent=key?t(key):"";$("status").classList.toggle("error",error);}
 function apply(){
  document.documentElement.lang=lang;$("language").value=lang;
  for(const e of document.querySelectorAll("[data-i]"))e.textContent=t(e.dataset.i);
- $("run").textContent=t(mode==="create"?"createRun":"checkRun");
+ $("run").textContent=t(mode==="create"?"createRun":mode==="compare"?"compareRun":"checkRun");
+ const direct=mode==="compare";
+ $("selection-step").textContent=direct?"02":"01";
+ $("selection-heading").textContent=t(direct?"copyHeading":"selectHeading");
+ $("selection-hint").textContent=t(direct?"copyHint":"selectHint");
+ $("choose-folder").textContent=t(direct?"copyFolder":"folder");
+ $("choose-files").hidden=direct;
+ $("reference-selection").textContent=reference?(reference.name?reference.name+" · ":"")+reference.files.size.toLocaleString(lang)+" "+t("selected"):t("none");
  $("selection").textContent=selection?(selection.name?selection.name+" · ":"")+selection.files.size.toLocaleString(lang)+" "+t("selected"):t("none");
  $("baseline-selection").textContent=baseline?baselineName+" · "+baseline.files.length.toLocaleString(lang)+" "+t("recorded"):t("noBaseline");
  setStatus(statusKey,statusError);if(out)renderOutput();
 }
 function ready(){
  const busy=!!controller;
- for(const id of ["choose-folder","choose-files","choose-baseline","tab-create","tab-check","strict","reset","language"])$(id).disabled=busy;
- $("run").disabled=busy||!selection||(mode==="check"&&!baseline)||!globalThis.crypto?.subtle;
+ for(const id of ["choose-folder","choose-files","choose-baseline","choose-reference","tab-create","tab-check","tab-compare","strict","reset","language"])$(id).disabled=busy;
+ $("run").disabled=busy||!selection||(mode==="check"&&!baseline)||(mode==="compare"&&(!reference||reference.scope!=="directory"||selection.scope!=="directory"))||!globalThis.crypto?.subtle;
  $("cancel").hidden=!busy;
 }
 function clearOutput(){out=null;$("output").hidden=true;$("rows").replaceChildren();$("stats").replaceChildren();}
 function switchMode(next){
  if(controller)return;
- generation++;mode=next;clearOutput();setStatus("");$("baseline-area").hidden=next!=="check";
- for(const x of ["create","check"]){$("tab-"+x).setAttribute("aria-selected",String(x===next));$("tab-"+x).tabIndex=x===next?0:-1;}
+ if(next===mode&&next==="compare")return;
+ generation++;
+ // Direct comparison is intentionally a fresh two-folder operation.
+ if(next==="compare"||mode==="compare"){
+   selection=null;reference=null;baseline=null;baselineName="";
+   for(const id of ["reference-input","folder-input","files-input","baseline-input"])$(id).value="";
+   $("strict").checked=false;
+ }
+ mode=next;clearOutput();setStatus("");$("baseline-area").hidden=next!=="check";$("reference-area").hidden=next!=="compare";
+ for(const x of modes){$("tab-"+x).setAttribute("aria-selected",String(x===next));$("tab-"+x).tabIndex=x===next?0:-1;}
  $("work").setAttribute("aria-labelledby","tab-"+next);apply();ready();
 }
 function selectFiles(list,folder){
  if(controller)return;
  generation++;selection=null;clearOutput();
  try{selection=C.selectedFiles(list,folder);setStatus("");}catch(e){setStatus(e.message,true);}
+ apply();ready();
+}
+function selectReference(list){
+ if(controller||mode!=="compare")return;
+ generation++;reference=null;clearOutput();
+ try{reference=C.selectedFiles(list,true);setStatus("");}catch(e){setStatus(e.message,true);}
  apply();ready();
 }
 async function selectBaseline(f){
@@ -277,7 +321,7 @@ async function selectBaseline(f){
 function renderOutput(){
  $("output").hidden=false;const isCheck=out.schema===C.REPORT;
  $("result-title").textContent=t(isCheck?(out.ok?"match":"different"):"snapshotReady");
- $("result-hint").textContent=t(isCheck?"checkHint":"snapshotHint")+(isCheck?" "+t("browserScope")+(!out.extra_files_checked?" "+t("partial"):""):"");
+ $("result-hint").textContent=t(isCheck?"checkHint":"snapshotHint")+(isCheck?" "+t("browserScope")+(!out.extra_files_checked?" "+t("partial"):"")+(mode==="compare"?" "+t("directResult"):""):"");
  $("download").textContent=t(isCheck?"downloadReport":"downloadSnapshot");
  for(const id of ["stats","result-controls","table-area"])$(id).hidden=!isCheck;
  $("more").hidden=true;$("row-count").textContent="";
@@ -306,15 +350,22 @@ async function run(){
  $("progress-area").hidden=false;$("progress").max=1;$("progress").value=0;$("progress-label").textContent="";ready();
  try{
   const onProgress=(n,total)=>{if(token===generation&&!signal.aborted){$("progress").max=Math.max(1,total);$("progress").value=n;$("progress-label").textContent=n.toLocaleString(lang)+" / "+total.toLocaleString(lang);}};
-  const r=mode==="create"?await C.snapshot(selection,{signal,onProgress}):await C.check(selection,baseline,{strict:$("strict").checked,signal,onProgress});
+  const r=mode==="create"?await C.snapshot(selection,{signal,onProgress}):mode==="compare"?await C.compareFolders(reference,selection,{signal,onProgress}):await C.check(selection,baseline,{strict:$("strict").checked,signal,onProgress});
   if(signal.aborted||token!==generation)throw Error("CANCELLED");
   out=r;visibleRows=100;$("filter").value="differences";renderOutput();setStatus("");
  }catch(e){if(token===generation){clearOutput();setStatus(signal.aborted?"cancelled":e.message,!signal.aborted);}}
  finally{controller=null;$("progress-area").hidden=true;ready();}
 }
 $("language").addEventListener("change",()=>{lang=$("language").value;apply();});
-$("tab-create").addEventListener("click",()=>switchMode("create"));$("tab-check").addEventListener("click",()=>switchMode("check"));
-for(const id of ["tab-create","tab-check"])$(id).addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)&&!controller){e.preventDefault();const next=e.key==="Home"?"create":e.key==="End"?"check":mode==="create"?"check":"create";switchMode(next);$("tab-"+next).focus();}});
+for(const x of modes)$("tab-"+x).addEventListener("click",()=>switchMode(x));
+for(const x of modes)$("tab-"+x).addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)&&!controller){
+  e.preventDefault();const i=modes.indexOf(mode),next=e.key==="Home"?modes[0]:e.key==="End"?modes.at(-1):modes[(i+(e.key==="ArrowLeft"?-1:1)+modes.length)%modes.length];
+  switchMode(next);$("tab-"+next).focus();
+ }
+});
+$("choose-reference").addEventListener("click",()=>{if(!controller&&mode==="compare"){$("reference-input").value="";$("reference-input").click();}});
+$("reference-input").addEventListener("change",e=>selectReference(e.target.files));
 $("choose-folder").addEventListener("click",()=>{if(!controller){$("folder-input").value="";$("folder-input").click();}});
 $("choose-files").addEventListener("click",()=>{if(!controller){$("files-input").value="";$("files-input").click();}});
 $("choose-baseline").addEventListener("click",()=>{$("baseline-input").value="";$("baseline-input").click();});
@@ -322,7 +373,7 @@ $("folder-input").addEventListener("change",e=>selectFiles(e.target.files,true))
 $("files-input").addEventListener("change",e=>selectFiles(e.target.files,false));
 $("baseline-input").addEventListener("change",e=>selectBaseline(e.target.files[0]));
 $("run").addEventListener("click",run);$("cancel").addEventListener("click",()=>controller?.abort());
-$("reset").addEventListener("click",()=>{if(controller)return;generation++;selection=null;baseline=null;baselineName="";for(const id of ["folder-input","files-input","baseline-input"])$(id).value="";$("strict").checked=false;clearOutput();setStatus("");apply();ready();});
+$("reset").addEventListener("click",()=>{if(controller)return;generation++;selection=null;reference=null;baseline=null;baselineName="";for(const id of ["reference-input","folder-input","files-input","baseline-input"])$(id).value="";$("strict").checked=false;clearOutput();setStatus("");apply();ready();});
 $("strict").addEventListener("change",()=>{clearOutput();setStatus("");});
 $("filter").addEventListener("change",()=>{visibleRows=100;renderRows();});$("more").addEventListener("click",()=>{visibleRows+=100;renderRows();});
 $("download").addEventListener("click",()=>{if(!out||controller)return;const blob=new Blob([JSON.stringify(out,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=out.schema===C.REPORT?"artifact-check-report.json":"artifact-manifest.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);});
