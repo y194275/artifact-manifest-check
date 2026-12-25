@@ -13,3 +13,8 @@
 !/.github/workflows/tests.yml
 
 !/LICENSE
+!/artifact_gui.py
+!/test_artifact_workflow.py
+!/pyproject.toml
+!/launch-gui.bat
+!/CHANGELOG.md

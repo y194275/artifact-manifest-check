@@ -1,35 +1,77 @@
 # Artifact Manifest Check
 
-A small, offline, standard-library-only tool for making and checking SHA-256 manifests of explicitly selected build artifacts. Useful for maintainers checking release assets, reviewing CI outputs, and exchanging reproducible test evidence without sending files to a service.
+**Know which files changed, disappeared, or appeared — without uploading your data.**
 
-## Requirements
+A small offline utility for checking backups, transferred folders, AI-generated artifacts, and release assets. Python 3.10+; no third-party runtime packages. Windows, macOS and Linux. The desktop interface is optional and supports English and Japanese.
 
-Python 3.10 or later. No network connection, credentials, third-party packages, or installation required.
+[日本語の説明](README.ja.md) · [Examples](EXAMPLES.md) · [Changes](CHANGELOG.md)
 
-## Quick start
+## Quick start: desktop app
 
-From the directory containing the script, prepare a directory named `dist` with your own sample files. Run:
+Download this repository as a ZIP, extract it, and use a Python installation with Tkinter (normally included with the Windows python.org installer). On Windows, double-click `launch-gui.bat`. Or run from the extracted folder:
+
+```sh
+python manifest_check.py gui
+```
+
+Choose a folder, choose a new JSON file **outside** that folder, and click Create snapshot. Keep the JSON somewhere trustworthy. Later, select the folder and that JSON file and click Check folder. The result lists changed, missing and added files. No files inside the checked folder are modified.
+
+If Tk is unavailable, use the CLI below. On some Linux distributions the Python Tk support must be installed separately. Python is required; this project does not distribute standalone native executables.
+
+## Quick start: command line
+
+Record a whole folder (including hidden files):
+
+```sh
+python manifest_check.py snapshot --root dist --output dist-manifest.json
+python manifest_check.py check --root dist dist-manifest.json
+```
+
+For selected files only, the original interface remains supported:
 
 ```sh
 python manifest_check.py create --root dist --output manifest.json report.txt
 python manifest_check.py verify --root dist manifest.json
+python manifest_check.py check --root dist manifest.json --strict
+```
+
+All checks return 0 when the checked files match, 1 for differences or errors, and 2 for invalid command arguments. Folder snapshots record every regular file; selected-file v1 manifests ignore unlisted files unless `check --strict` is used. Empty directories are not recorded. Output files are never overwritten.
+
+### Installation (optional)
+
+From this repository, `python -m pip install .` builds the local package. The build may download setuptools; no third-party runtime dependency is required. After installation:
+
+```sh
+artifact-manifest-check --version
+artifact-manifest-check gui
+```
+
+This is a source repository, not a claim that a package is already published on PyPI.
+
+## For AI agents and CI
+
+Use `check --json` for a deterministic machine-readable report, including a summary and per-file status. The nonzero exit code can stop a handoff when files differ.
+
+```sh
+python manifest_check.py check --root dist dist-manifest.json --json
+```
+
+The report schema is `artifact-check-report-v1`. See [examples](EXAMPLES.md) for the fields and a GitHub Actions step. The original `artifact-manifest-v1` schema remains supported; whole-folder snapshots use `artifact-manifest-v2` with `scope: directory`. New commands support `--jobs 1` through `--jobs 16` (default 4); performance depends on disk and workload.
+
+## Safety and limitations
+
+Use a stable folder that you control. The tool reads files, but is not a sandbox, backup program, malware scanner, atomic filesystem snapshot, or race-resistant security boundary. It rejects unsupported paths, links/reparse points and special files; an incomplete folder scan fails rather than silently skipping them. Folder snapshots include hidden files and have no implicit exclusions. Check a deliberately selected export folder, not a whole home directory or sensitive workspace. The manifest records relative filenames, sizes and SHA-256 hashes; review it before sharing. A trusted baseline is essential: this tool cannot prove authenticity if an attacker replaces both the files and manifest. There is no digital signature verification.
+
+Limits: 10,000 files, 4 MiB manifest, 50,000 scanned entries and directory depth 64 for folder scans. File bytes are streamed; large files still take time to read. Keep snapshots outside the checked folder to avoid counting them as added files.
+
+## Testing
+
+```sh
 python -B -m unittest -v
 ```
 
-The optional --output argument creates a new UTF-8 JSON file without overwriting existing files. Without it, JSON goes to stdout; save stdout as UTF-8 without a BOM. A successful verification exits 0; errors exit 1; argument errors exit 2. File names are explicit, relative, slash-separated, and portable. The manifest records only selected relative names, byte sizes and SHA-256 digests; it does not contain file contents.
-
-## Limitations and threat model
-
-Use only a stable directory you control. The tool rejects traversal, absolute/nonportable paths, duplicate entries, links and Windows reparse points, but is not a sandbox or a race-resistant security boundary. It cannot prove authenticity: a manifest must be obtained from a trusted source, and an attacker who changes both artifacts and manifest can evade an integrity check. It does not enumerate unlisted files or upload anything. Large artifact files may take time to hash. A manifest can disclose its selected file names and hashes; review it before sharing. The tool is not a substitute for signatures, security scanning or reproducible builds.
-
-## Development
-
-The standalone tests use temporary fixtures. Report bugs with a minimal synthetic example; do not include real secrets or private logs.
-
-## Compatibility
-
-The same 20-test suite has been exercised locally on Windows and Linux with Python 3.10 through 3.14, and on macOS arm64 with Python 3.12. The macOS run skipped one symlink test because the test environment could not create symlinks. Hosted CI results must be checked separately.
+Tests use synthetic temporary fixtures. Hosted CI results are visible under [Actions](https://github.com/y194275/artifact-manifest-check/actions). Please report reproducible issues without including private files or credentials.
 
 ## License
 
-See LICENSE for the terms that apply to this standalone tool.
+MIT. See LICENSE.
