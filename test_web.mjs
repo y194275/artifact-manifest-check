@@ -252,3 +252,89 @@ test('streaming SHA-256 is shared by snapshot, check and direct compare',async()
  assert.equal((await C.compareFolders(a,b,{onBytes:(name,n,total,stage)=>stages.push(stage)})).ok,true);
  assert.deepEqual([...new Set(stages)],["source","copy"]);
 });
+
+test('Unicode case folding is pinned and shares the complete Python table',()=>{
+ const raw=html.match(/\/\* BEGIN_UNICODE_CASE_FOLD_JSON \*\/\nconst CASE_FOLD = Object.freeze\(([^\n]+)\);\n\/\* END_UNICODE_CASE_FOLD_JSON \*\//)?.[1];
+ assert.ok(raw);
+ assert.equal(C.CASE_FOLD_VERSION,'16.0.0');
+ assert.equal(createHash('sha256').update(raw).digest('hex'),'2ec4e9893711379017c5d0365e3f703852b06ad6e6afae45009ee40a9c19f7ba');
+ assert.ok(html.includes('UNICODE LICENSE V3')&&html.includes('https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt'));
+ const table=JSON.parse(raw);
+ assert.equal(Object.keys(table).length,1557);
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',
+   'import json; from unicode_casefold import CASE_FOLD; print(json.dumps(dict(CASE_FOLD), ensure_ascii=True))'],
+   {encoding:'utf8',cwd:fileURLToPath(new URL('.',import.meta.url))});
+ assert.equal(py.status,0,py.stderr);
+ assert.deepEqual(table,JSON.parse(py.stdout));
+ for(const [source,expected] of Object.entries(table)){
+   assert.equal(C.fold(source),expected,source);
+   assert.equal(C.fold(expected),expected,source);
+ }
+});
+
+test('Unicode path collision regressions agree with Python and preserve exact names',async()=>{
+ const cases=[
+  {paths:['Straße.txt','STRAẞE.txt'],accepted:false},
+  {paths:['I.txt','\u0131.txt'],accepted:true},
+  {paths:['\u00e9.txt','e\u0301.txt'],accepted:true},
+  {paths:['\u1c89.txt','\u1c8a.txt'],accepted:false},
+  {paths:['\u{10d50}.txt','\u{10d70}.txt'],accepted:false}
+ ];
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',[
+  'import json, sys',
+  'from manifest_check import validate_entries, SCHEMA',
+  'results=[]',
+  'for item in json.load(sys.stdin):',
+  '    manifest={"schema":SCHEMA,"files":[{"path":p,"size":0,"sha256":"a"*64} for p in item["paths"]]}',
+  '    try:',
+  '        validate_entries(manifest)',
+  '        results.append(True)',
+  '    except ValueError:',
+  '        results.append(False)',
+  'print(json.dumps(results))'
+ ].join('\n')],{encoding:'utf8',input:JSON.stringify(cases),cwd:fileURLToPath(new URL('.',import.meta.url))});
+ assert.equal(py.status,0,py.stderr);
+ assert.deepEqual(JSON.parse(py.stdout),cases.map(item=>item.accepted));
+ for(const item of cases){
+  const manifest={schema:C.V1,files:item.paths.map(path=>({path,size:0,sha256:'a'.repeat(64)}))};
+  if(!item.accepted){
+   assert.throws(()=>C.validateManifest(manifest),/CONFLICTING_PATH/);
+   assert.throws(()=>sel(item.paths.map(path=>[path,'']),false),/CONFLICTING_PATH/);
+  }else{
+   assert.deepEqual([...C.validateManifest(manifest).records.keys()],item.paths);
+   const result=await C.snapshot(sel(item.paths.map(path=>[path,'']),false));
+   assert.deepEqual(new Set(result.files.map(entry=>entry.path)),new Set(item.paths));
+  }
+ }
+ assert.throws(()=>sel([['Straße/a','a'],['STRAẞE/b','b']]),/CONFLICTING_PATH/);
+});
+
+test('Unicode default folding handles expansion, Turkic I and Cherokee without normalization',()=>{
+ for(const [source,expected] of [
+  ['Straße STRAẞE','strasse strasse'],['I ı İ','i ı i\u0307'],
+  ['é e\u0301','é e\u0301'],['Σ σ ς','σ σ σ'],['ﬃ','ffi'],
+  ['Ꭰ ꭰ','Ꭰ Ꭰ'],['\u{10400}','\u{10428}'],['写真😀','写真😀']
+ ])assert.equal(C.fold(source),expected);
+});
+
+test('snapshot and report paths use Python code point order for supplementary characters',async()=>{
+ const names=['😀.txt','\ue000.txt','\ufffd.txt','\u{10000}.txt','a😀.txt','a\ue000.txt','a.txt','aa.txt'];
+ const expected=['a.txt','aa.txt','a\ue000.txt','a😀.txt','\ue000.txt','\ufffd.txt','\u{10000}.txt','😀.txt'];
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',
+  'import json, sys; print(json.dumps(sorted(json.load(sys.stdin))))'],{encoding:'utf8',input:JSON.stringify(names)});
+ assert.equal(py.status,0,py.stderr);assert.deepEqual(JSON.parse(py.stdout),expected);
+ assert.deepEqual([...names].sort(C.cmp),expected);
+ const selection=sel(names.map(name=>[name,'same']),false);
+ const baseline=await C.snapshot(selection);
+ assert.deepEqual(baseline.files.map(entry=>entry.path),expected);
+ const report=await C.check(selection,baseline);
+ assert.equal(report.ok,true);assert.deepEqual(report.files.map(entry=>entry.path),expected);
+ assert.equal(C.cmp('😀','😀'),0);assert.equal(C.cmp('a','aa'),-1);assert.equal(C.cmp('aa','a'),1);
+});
+
+test('streaming SHA-256 preserves order across different chunk contents',async()=>{
+ const bytes=new Uint8Array(C.CHUNK_BYTES*2+41);
+ for(let i=0;i<bytes.length;i++)bytes[i]=(Math.floor(i/C.CHUNK_BYTES)*71+i*13+19)&255;
+ const input=new File([bytes],'distinct.bin');
+ assert.equal(await C.digest(input),createHash('sha256').update(bytes).digest('hex'));
+});

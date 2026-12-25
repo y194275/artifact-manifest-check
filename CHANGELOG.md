@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-25
 
+- Optional local read-only MCP adapter with dedicated workspace scope and independent SDK protocol tests.
+- Configurable MCP file/byte/manifest budgets and a local --check readiness diagnostic.
+- Unified pinned Unicode 16.0.0 case folding and code-point report ordering across Python and Web; fixes sharp-s, dotless-i and normalization interoperability cases.
+- Versioned installation instructions, connection diagnostics and a sample with known differences.
 - Self-contained offline browser app: create and check snapshots with no Python installation.
 - English/Japanese responsive interface, filtered results and downloadable JSON.
 - Web Crypto SHA-256, strict manifest parser, bounded file reads and hash-pinned CSP.

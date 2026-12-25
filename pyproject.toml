@@ -4,15 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "artifact-manifest-check"
-version = "0.2.0"
-description = "Offline folder and artifact integrity checks with JSON reports and an optional desktop GUI"
+version = "0.3.0"
+description = "Offline folder verification with browser, desktop, CLI and optional local MCP tools"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = []
 
+[project.optional-dependencies]
+mcp = ["mcp==2.4.1"]
+
 [project.scripts]
 artifact-manifest-check = "manifest_check:main"
+artifact-manifest-mcp = "artifact_mcp:main"
 
 [tool.setuptools]
-py-modules = ["manifest_check", "artifact_gui"]
+py-modules = ["manifest_check", "artifact_gui", "artifact_mcp", "unicode_casefold"]
