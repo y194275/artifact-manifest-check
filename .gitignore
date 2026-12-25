@@ -18,3 +18,5 @@
 !/pyproject.toml
 !/launch-gui.bat
 !/CHANGELOG.md
+!/artifact-check.html
+!/test_web.mjs
