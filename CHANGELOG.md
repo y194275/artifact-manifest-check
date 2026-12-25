@@ -6,6 +6,7 @@
 - English/Japanese responsive interface, filtered results and downloadable JSON.
 - Web Crypto SHA-256, strict manifest parser, bounded file reads and hash-pinned CSP.
 - Direct two-folder comparison with no saved baseline required, and accessible keyboard tab navigation.
+- Incremental SHA-256 using pinned @noble/hashes 2.5.1, 4 MiB reads, a 16 GiB configured per-file limit, byte-level progress and chunk-level cancellation.
 - Cross-implementation v1/v2 interoperability tests.
 - Browser scope and file-size limitations documented separately from the desktop edition.
 

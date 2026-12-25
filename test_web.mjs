@@ -175,3 +175,80 @@ test('direct comparison rejects oversized source and reports oversized copy erro
  const report=await C.compareFolders(b,a);
  assert.equal(report.ok,false);assert.equal(report.summary.error,1);assert.equal(reads,0);
 });
+
+// Generate deterministic file slices without ever allocating a whole large file.
+// The original arrayBuffer is deliberately unusable above the chunk size.
+function virtualFile(size, name="video.bin"){
+ const block=new Uint8Array(C.CHUNK_BYTES);
+ for(let i=0;i<block.length;i++)block[i]=(i*17+31)&255;
+ const stats={reads:0,max:0,offsets:[],whole:0};
+ const f={name,size,webkitRelativePath:"Export/"+name,
+   arrayBuffer:async()=>{stats.whole++;if(size>C.CHUNK_BYTES)throw Error("unbounded read");return block.slice(0,size).buffer;},
+   slice:(a,b)=>{
+     assert.ok(a>=0&&b>a&&b<=size&&a%C.CHUNK_BYTES===0);
+     const n=b-a;assert.ok(n<=C.CHUNK_BYTES);stats.reads++;stats.max=Math.max(stats.max,n);stats.offsets.push(a);
+     return {size:n,arrayBuffer:async()=>block.slice(0,n).buffer};
+   }
+ };
+ const expected=()=>{const h=createHash("sha256");for(let off=0;off<size;off+=C.CHUNK_BYTES)h.update(block.subarray(0,Math.min(size-off,C.CHUNK_BYTES)));return h.digest("hex");};
+ return {f,stats,expected};
+}
+test('streaming SHA-256 bundle is pinned and licensed',()=>{
+ const body=html.match(/\/\* BEGIN_PINNED_SHA256_BUNDLE \*\/\n([\s\S]*?)\/\* END_PINNED_SHA256_BUNDLE \*\//)?.[1];
+ assert.ok(body);
+ assert.equal(createHash("sha256").update(body).digest("hex"),"330b811dde0b4b5f5e94477e51f3bee690b98c8d13a524119f25707066529fb8");
+ assert.ok(html.includes("@noble/hashes 2.5.1")&&html.includes("Original license:")&&html.includes("46049eca89d373665b062ff5f28801736aa0d29c"));
+});
+test('streaming SHA-256 agrees with native hash at chunk boundaries',async()=>{
+ for(const n of [0,1,55,56,63,64,C.CHUNK_BYTES-1,C.CHUNK_BYTES,C.CHUNK_BYTES+1,C.CHUNK_BYTES*2+19]){
+   const {f,stats,expected}=virtualFile(n);
+   assert.equal(await C.digest(f),expected(),String(n));
+   assert.ok(stats.max<=C.CHUNK_BYTES);
+   assert.equal(stats.whole,n<=C.CHUNK_BYTES?1:0);
+ }
+});
+test('streaming SHA-256 handles files larger than the previous 128 MiB limit',async()=>{
+ const size=129*1024*1024+19;
+ const {f,stats,expected}=virtualFile(size);
+ const progress=[];
+ const h=await C.digest(f,undefined,(n,total)=>progress.push([n,total]));
+ assert.equal(h,expected());assert.equal(stats.whole,0);
+ assert.equal(stats.reads,Math.ceil(size/C.CHUNK_BYTES));assert.equal(stats.max,C.CHUNK_BYTES);
+ assert.deepEqual(progress.at(-1),[size,size]);
+ assert.ok(progress.every((x,i)=>x[1]===size&&(!i||x[0]>progress[i-1][0])));
+});
+test('streaming SHA-256 rejects a short or unreadable slice',async()=>{
+ const {f}=virtualFile(C.CHUNK_BYTES+1);
+ const slice=f.slice;
+ f.slice=(a,b)=>a===0?{size:b-a,arrayBuffer:async()=>new ArrayBuffer(1)}:slice(a,b);
+ await assert.rejects(C.digest(f),/READ_ERROR/);
+ f.slice=()=>({size:C.CHUNK_BYTES,arrayBuffer:async()=>{throw Error("read failure");}});
+ await assert.rejects(C.digest(f),/READ_ERROR/);
+});
+test('streaming SHA-256 cancels within a large file and never reads the next chunk',async()=>{
+ const {f,stats}=virtualFile(3*C.CHUNK_BYTES+1);
+ const controller=new AbortController();
+ await assert.rejects(C.digest(f,controller.signal,n=>{if(n===C.CHUNK_BYTES)controller.abort();}),/CANCELLED/);
+ assert.equal(stats.reads,1);assert.equal(stats.whole,0);
+});
+test('streaming SHA-256 fallback works for small inputs without Web Crypto',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,"crypto");
+ try{
+   Object.defineProperty(globalThis,"crypto",{value:undefined,configurable:true});
+   assert.equal(await C.digest(file("empty","")),"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+   assert.equal(await C.digest(file("a","abc")),known);
+   const large=virtualFile(C.CHUNK_BYTES+1);assert.equal(await C.digest(large.f),large.expected());
+ }finally{if(original)Object.defineProperty(globalThis,"crypto",original);else delete globalThis.crypto;}
+});
+test('streaming SHA-256 is shared by snapshot, check and direct compare',async()=>{
+ const {f,expected}=virtualFile(C.CHUNK_BYTES+33);
+ const a=C.selectedFiles([f],true),b=C.selectedFiles([virtualFile(f.size).f],true);
+ const progress=[];
+ const manifest=await C.snapshot(a,{onBytes:(name,n,total)=>progress.push([name,n,total])});
+ assert.equal(manifest.files[0].sha256,expected());
+ assert.deepEqual(progress.at(-1),[f.name,f.size,f.size]);
+ assert.equal((await C.check(b,manifest)).ok,true);
+ const stages=[];
+ assert.equal((await C.compareFolders(a,b,{onBytes:(name,n,total,stage)=>stages.push(stage)})).ok,true);
+ assert.deepEqual([...new Set(stages)],["source","copy"]);
+});
