@@ -20,7 +20,10 @@
 !/CHANGELOG.md
 !/artifact-check.html
 !/test_web.mjs
+!/THIRD_PARTY_NOTICES.md
 !/artifact_mcp.py
 !/test_mcp_scope.py
 !/mcp_smoke.py
 !/MCP.md
+!/unicode_casefold.py
+!/test_unicode_paths.py

@@ -11,10 +11,12 @@ import re
 import stat
 import sys
 
+from unicode_casefold import casefold
+
 SCHEMA = "artifact-manifest-v1"
 DIRECTORY_SCHEMA = "artifact-manifest-v2"
 REPORT_SCHEMA = "artifact-check-report-v1"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MAX_JOBS = 16
 MAX_SCAN_NODES = 50000
 MAX_SCAN_DEPTH = 64
@@ -87,7 +89,7 @@ def unique_paths(paths: list[str]) -> None:
     seen = set()
     for path in paths:
         components(path)
-        key = path.casefold()
+        key = casefold(path)
         if key in seen:
             raise ValueError("duplicate or case-conflicting path")
         seen.add(key)
@@ -179,7 +181,7 @@ def scan_files(root: Path) -> list[str]:
                     raise ValueError("directory entry limit exceeded")
                 name = f"{prefix}/{item.name}" if prefix else item.name
                 components(name)
-                key = name.casefold()
+                key = casefold(name)
                 if key in seen:
                     raise ValueError("duplicate or case-conflicting path")
                 seen.add(key)
@@ -245,7 +247,7 @@ def validate_entries(manifest: dict) -> tuple[str, dict]:
             raise ValueError("invalid manifest entry")
         name = entry["path"]
         components(name)
-        key = name.casefold()
+        key = casefold(name)
         if key in seen:
             raise ValueError("duplicate or case-conflicting path")
         seen.add(key)

@@ -7,6 +7,7 @@ No files are written, no commands are executed, and no HTTP server is started.
 from __future__ import annotations
 
 import argparse
+from importlib import metadata
 import json
 import os
 from pathlib import Path
@@ -52,7 +53,17 @@ def relative_parts(value: str, *, allow_root: bool = False) -> list[str]:
 class Workspace:
     """Read-only integrity operations in a dedicated operator-chosen folder."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, max_files: int = MAX_SCOPE_FILES,
+                 max_total_bytes: int = MAX_SCOPE_BYTES,
+                 max_manifest_bytes: int = MAX_SCOPE_MANIFEST):
+        for value, label, ceiling in (
+            (max_files, "file", mc.MAX_ENTRIES),
+            (max_total_bytes, "total byte", None),
+            (max_manifest_bytes, "manifest byte", mc.MAX_MANIFEST_BYTES),
+        ):
+            if type(value) is not int or value < 1 or (ceiling is not None and value > ceiling):
+                bound = f" between 1 and {ceiling}" if ceiling is not None else " greater than zero"
+                raise ScopeError(f"The {label} limit must be an integer{bound}.")
         try:
             if not root.is_absolute():
                 raise ScopeError("Specify an absolute workspace path.")
@@ -65,6 +76,9 @@ class Workspace:
         except (OSError, ValueError, RuntimeError):
             raise ScopeError("The selected workspace is not available.") from None
         self.root = root
+        self.max_files = max_files
+        self.max_total_bytes = max_total_bytes
+        self.max_manifest_bytes = max_manifest_bytes
 
     def resolve(self, value: str, *, directory: bool) -> Path:
         parts = relative_parts(value, allow_root=directory)
@@ -92,26 +106,25 @@ class Workspace:
         a guarantee against races or resource use by another process.
         """
         paths = mc.scan_files(directory)
-        if len(paths) > MAX_SCOPE_FILES:
-            raise ScopeError("MCP folder limit exceeded: 256 files. Use the CLI for larger sets.")
+        if len(paths) > self.max_files:
+            raise ScopeError(f"MCP folder limit exceeded: {self.max_files} files.")
         total = 0
         for name in paths:
             relative_parts(name)
             p = mc.checked_file(directory, name)
             size = plain_entry(p, False).st_size
             total += size
-            if total > MAX_SCOPE_BYTES:
-                raise ScopeError("MCP folder limit exceeded: 1 GiB. Use the CLI for larger folders.")
+            if total > self.max_total_bytes:
+                raise ScopeError(f"MCP folder limit exceeded: {self.max_total_bytes} total bytes.")
 
-    @staticmethod
-    def validate_baseline(manifest: dict) -> None:
+    def validate_baseline(self, manifest: dict) -> None:
         _, entries = mc.validate_entries(manifest)
-        if len(entries) > MAX_SCOPE_FILES:
-            raise ScopeError("MCP manifest limit exceeded: 256 files.")
+        if len(entries) > self.max_files:
+            raise ScopeError(f"MCP manifest limit exceeded: {self.max_files} files.")
         for name in entries:
             relative_parts(name)
-        if len(json.dumps(manifest, ensure_ascii=True).encode("utf-8")) > MAX_SCOPE_MANIFEST:
-            raise ScopeError("MCP manifest limit exceeded: 512 KiB.")
+        if len(json.dumps(manifest, ensure_ascii=True).encode("utf-8")) > self.max_manifest_bytes:
+            raise ScopeError(f"MCP manifest limit exceeded: {self.max_manifest_bytes} bytes.")
 
     def snapshot(self, directory: str) -> dict:
         try:
@@ -131,8 +144,8 @@ class Workspace:
             baseline = self.resolve(manifest_path, directory=False)
             if baseline.is_relative_to(folder):
                 raise ScopeError("Keep the trusted manifest outside the folder being checked.")
-            if plain_entry(baseline, False).st_size > MAX_SCOPE_MANIFEST:
-                raise ScopeError("MCP manifest limit exceeded: 512 KiB.")
+            if plain_entry(baseline, False).st_size > self.max_manifest_bytes:
+                raise ScopeError(f"MCP manifest limit exceeded: {self.max_manifest_bytes} bytes.")
             manifest = mc.load_manifest(baseline)
             self.validate_baseline(manifest)
             self.inspect(folder)
@@ -159,12 +172,17 @@ class Workspace:
             raise ScopeError("Comparison failed: unreadable, unsafe or changing folder.") from None
 
 
-def create_server(workspace: Workspace):
+def _sdk_components():
     # Disable SDK OpenTelemetry before importing the optional dependency.
     os.environ["OTEL_SDK_DISABLED"] = "true"
     from mcp.server import MCPServer
     from mcp.types import ToolAnnotations
     from mcp.server.mcpserver.exceptions import ToolError
+    return MCPServer, ToolAnnotations, ToolError
+
+
+def create_server(workspace: Workspace):
+    MCPServer, ToolAnnotations, ToolError = _sdk_components()
 
     server = MCPServer(
         "Artifact Manifest Check",
@@ -173,7 +191,10 @@ def create_server(workspace: Workspace):
             "Use relative paths. Choose trusted, stable export folders; never use a whole "
             "home folder or secrets. Results contain relative file names and hashes and "
             "may be sent to your AI host. A saved trusted manifest is necessary to check "
-            "historical integrity; direct comparison is not proof of authenticity."
+            "historical integrity; direct comparison is not proof of authenticity. "
+            f"Configured limits: {workspace.max_files} files and "
+            f"{workspace.max_total_bytes} bytes per folder; "
+            f"{workspace.max_manifest_bytes} bytes per manifest."
         ),
         log_level="WARNING",
     )
@@ -186,7 +207,7 @@ def create_server(workspace: Workspace):
         """Record a folder as a v2 manifest, returned as JSON; writes no files.
 
         directory is relative to the configured workspace, or "." for that
-        workspace. Limits: 256 files and 1 GiB per folder.
+        workspace. The operator's configured file and byte limits apply.
         """
         try:
             return workspace.snapshot(directory)
@@ -211,7 +232,8 @@ def create_server(workspace: Workspace):
         """Compare two distinct workspace-relative folders without saving a manifest.
 
         Returns changed, missing, added and unchanged files. Checks only
-        the current contents, not historical authenticity. Max 1 GiB each.
+        the current contents, not historical authenticity. Configured limits
+        apply separately to each folder.
         """
         try:
             return workspace.compare(original, copy)
@@ -221,13 +243,97 @@ def create_server(workspace: Workspace):
     return server
 
 
+def check_setup(root: Path, **limits: int) -> dict[str, Any]:
+    """Inspect configuration and SDK availability without starting stdio."""
+    result: dict[str, Any] = {
+        "schema": "artifact-mcp-check-v1",
+        "ok": False,
+        "root": str(root),
+        "limits": limits,
+        "python_version": sys.version.split()[0],
+        "sdk": {"available": False, "expected_version": SDK_VERSION,
+                "installed_version": None},
+        "errors": [],
+    }
+    workspace = None
+    try:
+        workspace = Workspace(root, **limits)
+        # Confirm directory access without reading or reporting file contents.
+        with os.scandir(workspace.root):
+            pass
+        result["root"] = str(workspace.root)
+        result["limits"] = {
+            "max_files": workspace.max_files,
+            "max_total_bytes": workspace.max_total_bytes,
+            "max_manifest_bytes": workspace.max_manifest_bytes,
+        }
+    except (ScopeError, OSError) as exc:
+        result["errors"].append(str(exc) if isinstance(exc, ScopeError)
+                                else "The selected workspace cannot be listed.")
+    if sys.version_info < (3, 11):
+        result["errors"].append("MCP mode requires Python 3.11 or newer.")
+    else:
+        try:
+            _sdk_components()
+            if workspace is not None:
+                create_server(workspace)
+            result["sdk"]["available"] = True
+        except ImportError:
+            result["errors"].append("Install the optional MCP extra (pip install '.[mcp]').")
+        except Exception as exc:
+            result["errors"].append(f"MCP SDK initialization failed ({type(exc).__name__}).")
+    try:
+        result["sdk"]["installed_version"] = metadata.version("mcp")
+    except metadata.PackageNotFoundError:
+        pass
+    result["ok"] = not result["errors"]
+    return result
+
+
+def positive_integer(value: str) -> int:
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a positive integer") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def bounded_integer(value: str, ceiling: int) -> int:
+    number = positive_integer(value)
+    if number > ceiling:
+        raise argparse.ArgumentTypeError(f"must be between 1 and {ceiling}")
+    return number
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True,
                         help="absolute path of a dedicated local artifact workspace")
+    parser.add_argument("--max-files", type=lambda value: bounded_integer(value, mc.MAX_ENTRIES),
+                        default=MAX_SCOPE_FILES,
+                        help=f"files per folder (default: %(default)s; maximum: {mc.MAX_ENTRIES})")
+    parser.add_argument("--max-total-mib", type=positive_integer,
+                        default=MAX_SCOPE_BYTES // (1024 ** 2),
+                        help="total file content MiB per folder (default: %(default)s)")
+    parser.add_argument("--max-manifest-kib",
+                        type=lambda value: bounded_integer(value, mc.MAX_MANIFEST_BYTES // 1024),
+                        default=MAX_SCOPE_MANIFEST // 1024,
+                        help="manifest KiB limit (default: %(default)s; "
+                             f"maximum: {mc.MAX_MANIFEST_BYTES // 1024})")
+    parser.add_argument("--check", action="store_true",
+                        help="print JSON configuration/SDK diagnostics and exit without starting a server")
     args = parser.parse_args(argv)
+    limits = {"max_files": args.max_files,
+              "max_total_bytes": args.max_total_mib * 1024 ** 2,
+              "max_manifest_bytes": args.max_manifest_kib * 1024}
+    if args.check:
+        report = check_setup(args.root, **limits)
+        print(json.dumps(report, ensure_ascii=True, sort_keys=True))
+        return 0 if report["ok"] else 1
     try:
-        workspace = Workspace(args.root)
+        workspace = Workspace(args.root, **limits)
         if sys.version_info < (3, 11):
             raise ScopeError("MCP mode requires Python 3.11 or newer.")
         try:

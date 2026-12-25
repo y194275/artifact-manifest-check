@@ -175,3 +175,166 @@ test('direct comparison rejects oversized source and reports oversized copy erro
  const report=await C.compareFolders(b,a);
  assert.equal(report.ok,false);assert.equal(report.summary.error,1);assert.equal(reads,0);
 });
+
+// Generate deterministic file slices without ever allocating a whole large file.
+// The original arrayBuffer is deliberately unusable above the chunk size.
+function virtualFile(size, name="video.bin"){
+ const block=new Uint8Array(C.CHUNK_BYTES);
+ for(let i=0;i<block.length;i++)block[i]=(i*17+31)&255;
+ const stats={reads:0,max:0,offsets:[],whole:0};
+ const f={name,size,webkitRelativePath:"Export/"+name,
+   arrayBuffer:async()=>{stats.whole++;if(size>C.CHUNK_BYTES)throw Error("unbounded read");return block.slice(0,size).buffer;},
+   slice:(a,b)=>{
+     assert.ok(a>=0&&b>a&&b<=size&&a%C.CHUNK_BYTES===0);
+     const n=b-a;assert.ok(n<=C.CHUNK_BYTES);stats.reads++;stats.max=Math.max(stats.max,n);stats.offsets.push(a);
+     return {size:n,arrayBuffer:async()=>block.slice(0,n).buffer};
+   }
+ };
+ const expected=()=>{const h=createHash("sha256");for(let off=0;off<size;off+=C.CHUNK_BYTES)h.update(block.subarray(0,Math.min(size-off,C.CHUNK_BYTES)));return h.digest("hex");};
+ return {f,stats,expected};
+}
+test('streaming SHA-256 bundle is pinned and licensed',()=>{
+ const body=html.match(/\/\* BEGIN_PINNED_SHA256_BUNDLE \*\/\n([\s\S]*?)\/\* END_PINNED_SHA256_BUNDLE \*\//)?.[1];
+ assert.ok(body);
+ assert.equal(createHash("sha256").update(body).digest("hex"),"330b811dde0b4b5f5e94477e51f3bee690b98c8d13a524119f25707066529fb8");
+ assert.ok(html.includes("@noble/hashes 2.5.1")&&html.includes("Original license:")&&html.includes("46049eca89d373665b062ff5f28801736aa0d29c"));
+});
+test('streaming SHA-256 agrees with native hash at chunk boundaries',async()=>{
+ for(const n of [0,1,55,56,63,64,C.CHUNK_BYTES-1,C.CHUNK_BYTES,C.CHUNK_BYTES+1,C.CHUNK_BYTES*2+19]){
+   const {f,stats,expected}=virtualFile(n);
+   assert.equal(await C.digest(f),expected(),String(n));
+   assert.ok(stats.max<=C.CHUNK_BYTES);
+   assert.equal(stats.whole,n<=C.CHUNK_BYTES?1:0);
+ }
+});
+test('streaming SHA-256 handles files larger than the previous 128 MiB limit',async()=>{
+ const size=129*1024*1024+19;
+ const {f,stats,expected}=virtualFile(size);
+ const progress=[];
+ const h=await C.digest(f,undefined,(n,total)=>progress.push([n,total]));
+ assert.equal(h,expected());assert.equal(stats.whole,0);
+ assert.equal(stats.reads,Math.ceil(size/C.CHUNK_BYTES));assert.equal(stats.max,C.CHUNK_BYTES);
+ assert.deepEqual(progress.at(-1),[size,size]);
+ assert.ok(progress.every((x,i)=>x[1]===size&&(!i||x[0]>progress[i-1][0])));
+});
+test('streaming SHA-256 rejects a short or unreadable slice',async()=>{
+ const {f}=virtualFile(C.CHUNK_BYTES+1);
+ const slice=f.slice;
+ f.slice=(a,b)=>a===0?{size:b-a,arrayBuffer:async()=>new ArrayBuffer(1)}:slice(a,b);
+ await assert.rejects(C.digest(f),/READ_ERROR/);
+ f.slice=()=>({size:C.CHUNK_BYTES,arrayBuffer:async()=>{throw Error("read failure");}});
+ await assert.rejects(C.digest(f),/READ_ERROR/);
+});
+test('streaming SHA-256 cancels within a large file and never reads the next chunk',async()=>{
+ const {f,stats}=virtualFile(3*C.CHUNK_BYTES+1);
+ const controller=new AbortController();
+ await assert.rejects(C.digest(f,controller.signal,n=>{if(n===C.CHUNK_BYTES)controller.abort();}),/CANCELLED/);
+ assert.equal(stats.reads,1);assert.equal(stats.whole,0);
+});
+test('streaming SHA-256 fallback works for small inputs without Web Crypto',async()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,"crypto");
+ try{
+   Object.defineProperty(globalThis,"crypto",{value:undefined,configurable:true});
+   assert.equal(await C.digest(file("empty","")),"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+   assert.equal(await C.digest(file("a","abc")),known);
+   const large=virtualFile(C.CHUNK_BYTES+1);assert.equal(await C.digest(large.f),large.expected());
+ }finally{if(original)Object.defineProperty(globalThis,"crypto",original);else delete globalThis.crypto;}
+});
+test('streaming SHA-256 is shared by snapshot, check and direct compare',async()=>{
+ const {f,expected}=virtualFile(C.CHUNK_BYTES+33);
+ const a=C.selectedFiles([f],true),b=C.selectedFiles([virtualFile(f.size).f],true);
+ const progress=[];
+ const manifest=await C.snapshot(a,{onBytes:(name,n,total)=>progress.push([name,n,total])});
+ assert.equal(manifest.files[0].sha256,expected());
+ assert.deepEqual(progress.at(-1),[f.name,f.size,f.size]);
+ assert.equal((await C.check(b,manifest)).ok,true);
+ const stages=[];
+ assert.equal((await C.compareFolders(a,b,{onBytes:(name,n,total,stage)=>stages.push(stage)})).ok,true);
+ assert.deepEqual([...new Set(stages)],["source","copy"]);
+});
+
+test('Unicode case folding is pinned and shares the complete Python table',()=>{
+ const raw=html.match(/\/\* BEGIN_UNICODE_CASE_FOLD_JSON \*\/\nconst CASE_FOLD = Object.freeze\(([^\n]+)\);\n\/\* END_UNICODE_CASE_FOLD_JSON \*\//)?.[1];
+ assert.ok(raw);
+ assert.equal(C.CASE_FOLD_VERSION,'16.0.0');
+ assert.equal(createHash('sha256').update(raw).digest('hex'),'2ec4e9893711379017c5d0365e3f703852b06ad6e6afae45009ee40a9c19f7ba');
+ assert.ok(html.includes('UNICODE LICENSE V3')&&html.includes('https://www.unicode.org/Public/16.0.0/ucd/CaseFolding.txt'));
+ const table=JSON.parse(raw);
+ assert.equal(Object.keys(table).length,1557);
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',
+   'import json; from unicode_casefold import CASE_FOLD; print(json.dumps(dict(CASE_FOLD), ensure_ascii=True))'],
+   {encoding:'utf8',cwd:fileURLToPath(new URL('.',import.meta.url))});
+ assert.equal(py.status,0,py.stderr);
+ assert.deepEqual(table,JSON.parse(py.stdout));
+ for(const [source,expected] of Object.entries(table)){
+   assert.equal(C.fold(source),expected,source);
+   assert.equal(C.fold(expected),expected,source);
+ }
+});
+
+test('Unicode path collision regressions agree with Python and preserve exact names',async()=>{
+ const cases=[
+  {paths:['Straße.txt','STRAẞE.txt'],accepted:false},
+  {paths:['I.txt','\u0131.txt'],accepted:true},
+  {paths:['\u00e9.txt','e\u0301.txt'],accepted:true},
+  {paths:['\u1c89.txt','\u1c8a.txt'],accepted:false},
+  {paths:['\u{10d50}.txt','\u{10d70}.txt'],accepted:false}
+ ];
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',[
+  'import json, sys',
+  'from manifest_check import validate_entries, SCHEMA',
+  'results=[]',
+  'for item in json.load(sys.stdin):',
+  '    manifest={"schema":SCHEMA,"files":[{"path":p,"size":0,"sha256":"a"*64} for p in item["paths"]]}',
+  '    try:',
+  '        validate_entries(manifest)',
+  '        results.append(True)',
+  '    except ValueError:',
+  '        results.append(False)',
+  'print(json.dumps(results))'
+ ].join('\n')],{encoding:'utf8',input:JSON.stringify(cases),cwd:fileURLToPath(new URL('.',import.meta.url))});
+ assert.equal(py.status,0,py.stderr);
+ assert.deepEqual(JSON.parse(py.stdout),cases.map(item=>item.accepted));
+ for(const item of cases){
+  const manifest={schema:C.V1,files:item.paths.map(path=>({path,size:0,sha256:'a'.repeat(64)}))};
+  if(!item.accepted){
+   assert.throws(()=>C.validateManifest(manifest),/CONFLICTING_PATH/);
+   assert.throws(()=>sel(item.paths.map(path=>[path,'']),false),/CONFLICTING_PATH/);
+  }else{
+   assert.deepEqual([...C.validateManifest(manifest).records.keys()],item.paths);
+   const result=await C.snapshot(sel(item.paths.map(path=>[path,'']),false));
+   assert.deepEqual(new Set(result.files.map(entry=>entry.path)),new Set(item.paths));
+  }
+ }
+ assert.throws(()=>sel([['Straße/a','a'],['STRAẞE/b','b']]),/CONFLICTING_PATH/);
+});
+
+test('Unicode default folding handles expansion, Turkic I and Cherokee without normalization',()=>{
+ for(const [source,expected] of [
+  ['Straße STRAẞE','strasse strasse'],['I ı İ','i ı i\u0307'],
+  ['é e\u0301','é e\u0301'],['Σ σ ς','σ σ σ'],['ﬃ','ffi'],
+  ['Ꭰ ꭰ','Ꭰ Ꭰ'],['\u{10400}','\u{10428}'],['写真😀','写真😀']
+ ])assert.equal(C.fold(source),expected);
+});
+
+test('snapshot and report paths use Python code point order for supplementary characters',async()=>{
+ const names=['😀.txt','\ue000.txt','\ufffd.txt','\u{10000}.txt','a😀.txt','a\ue000.txt','a.txt','aa.txt'];
+ const expected=['a.txt','aa.txt','a\ue000.txt','a😀.txt','\ue000.txt','\ufffd.txt','\u{10000}.txt','😀.txt'];
+ const py=spawnSync(process.env.PYTHON||'python',['-B','-c',
+  'import json, sys; print(json.dumps(sorted(json.load(sys.stdin))))'],{encoding:'utf8',input:JSON.stringify(names)});
+ assert.equal(py.status,0,py.stderr);assert.deepEqual(JSON.parse(py.stdout),expected);
+ assert.deepEqual([...names].sort(C.cmp),expected);
+ const selection=sel(names.map(name=>[name,'same']),false);
+ const baseline=await C.snapshot(selection);
+ assert.deepEqual(baseline.files.map(entry=>entry.path),expected);
+ const report=await C.check(selection,baseline);
+ assert.equal(report.ok,true);assert.deepEqual(report.files.map(entry=>entry.path),expected);
+ assert.equal(C.cmp('😀','😀'),0);assert.equal(C.cmp('a','aa'),-1);assert.equal(C.cmp('aa','a'),1);
+});
+
+test('streaming SHA-256 preserves order across different chunk contents',async()=>{
+ const bytes=new Uint8Array(C.CHUNK_BYTES*2+41);
+ for(let i=0;i<bytes.length;i++)bytes[i]=(Math.floor(i/C.CHUNK_BYTES)*71+i*13+19)&255;
+ const input=new File([bytes],'distinct.bin');
+ assert.equal(await C.digest(input),createHash('sha256').update(bytes).digest('hex'));
+});
