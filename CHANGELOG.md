@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Optional local read-only MCP adapter with dedicated workspace scope and independent SDK protocol tests.
+
 - Self-contained offline browser app: create and check snapshots with no Python installation.
 - English/Japanese responsive interface, filtered results and downloadable JSON.
 - Web Crypto SHA-256, strict manifest parser, bounded file reads and hash-pinned CSP.

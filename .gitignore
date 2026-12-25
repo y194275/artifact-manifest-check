@@ -20,3 +20,7 @@
 !/CHANGELOG.md
 !/artifact-check.html
 !/test_web.mjs
+!/artifact_mcp.py
+!/test_mcp_scope.py
+!/mcp_smoke.py
+!/MCP.md
