@@ -6,6 +6,10 @@
 
 [English](README.md) · [利用例](EXAMPLES.md) · [更新履歴](CHANGELOG.md)
 
+## AI・MCP連携（任意）
+
+Claude CodeやCodexなどのローカルAIクライアントから、基準作成・検証・フォルダ比較を呼び出せます。[MCPの導入方法と制限](MCP.md)をご確認ください。従来版には追加依存ライブラリは不要です。
+
 ## インストール不要のブラウザ版
 
 リポジトリのZIPをダウンロードして展開し、[artifact-check.html](artifact-check.html) を開くだけです。Pythonの導入は不要です。ローカルHTMLでWeb Cryptoが使える対応ブラウザを使用してください。

@@ -6,6 +6,10 @@ A small offline utility for checking backups, transferred folders, AI-generated 
 
 [日本語の説明](README.ja.md) · [Examples](EXAMPLES.md) · [Changes](CHANGELOG.md)
 
+## Optional local AI / MCP integration
+
+Use the read-only MCP adapter from a supported local AI host to create manifests, check a trusted baseline, and compare two export folders. See [MCP setup and limits](MCP.md). The CLI and browser remain independent of this extra.
+
 ## Quick start: browser edition
 
 **No Python or installation required.** Download the source ZIP from this repository, extract it, and open [artifact-check.html](artifact-check.html) in a current desktop browser that supports Web Crypto on local files. It is a single self-contained HTML page with no external assets, network requests or storage.

@@ -11,8 +11,12 @@ requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = []
 
+[project.optional-dependencies]
+mcp = ["mcp==2.4.1"]
+
 [project.scripts]
 artifact-manifest-check = "manifest_check:main"
+artifact-manifest-mcp = "artifact_mcp:main"
 
 [tool.setuptools]
-py-modules = ["manifest_check", "artifact_gui"]
+py-modules = ["manifest_check", "artifact_gui", "artifact_mcp"]
